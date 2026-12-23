@@ -23,7 +23,7 @@ export function poster(take, { width = 1000, height = 1400 } = {}) {
   const n = barsOf(tune).filter((b) => !b.pickup).length, land = width > height;
   const perRow = n <= 4 ? 2 : land ? (n > 12 ? 8 : 4) : n > 20 ? 6 : 4;
   const rows = rowsOf(tune, perRow), span = Math.max(...rows.map((x) => x.end - x.t));
-  const title = tune.title, ts = Math.min(150, (width - 2 * M) / (title.length * 0.47)), top = M + 34 + ts * 0.95 + 34, foot = 150 + (take.players.length > 4 ? 44 : 0);
+  const title = tune.title, ts = Math.min(150, (width - 2 * M) / (title.length * 0.47)), top = M + 34 + ts * 0.95 + 34, foot = 176 + (take.players.length > 4 ? 44 : 0);
   const rh = (height - top - foot - 20) / rows.length, px = (width - 2 * M) / span, spb = 60 / take.bpm, h = Math.min(rh * 0.29, 88), usable = rh * 0.9 - h * (take.low ? 1.9 : 1);
   let holes = '', ink = '';
   rows.forEach((row, k) => {
@@ -40,7 +40,7 @@ export function poster(take, { width = 1000, height = 1400 } = {}) {
   const people = take.players.map((p, i) => `<g transform="translate(${r(M + (i % 4) * cw)} ${fy + Math.floor(i / 4) * 44})"><path d="${shapePath(p.seat, 0, 0, 40, 22)}" fill="${SEATS[p.seat].ink}"/><text x="50" y="18" font-size="22">${esc(p.name)}</text></g>`).join('');
   const line = `${c.sounded} ${c.sounded === 1 ? 'note' : 'notes'} sounded. ${c.silent ? `${c.silent} stayed silent.` : 'None stayed silent.'}`;
   const date = new Date(take.date).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' });
-  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${width} ${height}" width="${width}" height="${height}" role="img" aria-label="${esc(`${title}, played by ${take.players.map((p) => p.name).join(', ')}. ${line}`)}"><rect width="${width}" height="${height}" fill="${GROUND}"/>${reg(28, 28)}${reg(width - 28, 28)}${reg(28, height - 28)}${reg(width - 28, height - 28)}<g fill="${INK}" font-family="${BODY}"><text x="${r(M - ts * 0.04)}" y="${r(M + 34 + ts * 0.72)}" font-family="${FONT}" font-size="${r(ts)}" font-weight="500" letter-spacing="${r(-ts * 0.045)}">${esc(title)}</text><g style="mix-blend-mode:multiply">${ink}</g><g fill="none" stroke="${INK}" stroke-width="1.6">${holes}</g>${people}<text x="${M}" y="${height - 46}" font-size="22">${esc(line)} Ink shows when each note was played.</text><text x="${width - M}" y="${height - 46}" font-size="22" text-anchor="end">${esc(date)}</text></g></svg>`;
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${width} ${height}" width="${width}" height="${height}" role="img" aria-label="${esc(`${title}, played by ${take.players.map((p) => p.name).join(', ')}. ${line}`)}"><rect width="${width}" height="${height}" fill="${GROUND}"/>${reg(28, 28)}${reg(width - 28, 28)}${reg(28, height - 28)}${reg(width - 28, height - 28)}<g fill="${INK}" font-family="${BODY}"><text x="${r(M - ts * 0.04)}" y="${r(M + 34 + ts * 0.72)}" font-family="${FONT}" font-size="${r(ts)}" font-weight="500" letter-spacing="${r(-ts * 0.045)}">${esc(title)}</text><g style="mix-blend-mode:multiply">${ink}</g><g fill="none" stroke="${INK}" stroke-width="1.6">${holes}</g>${people}<text x="${M}" y="${height - 74}" font-size="22" font-weight="700">${esc(line)}</text><text x="${M}" y="${height - 44}" font-size="22">Outlines are where notes were written. Ink is where they were played.</text><text x="${width - M}" y="${height - 74}" font-size="22" text-anchor="end">${esc(date)}</text></g></svg>`;
 }
 
 /** One person's sheet: their notes in solid ink, everyone else's as thin outlines. */

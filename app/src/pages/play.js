@@ -18,7 +18,7 @@ export default async function play(root) {
   const lastTouch = {};
   function down(k, t) { if (t - (lastTouch[k] || -9) < P[k].shake) return; lastTouch[k] = t; if (!room.running) { if (!room.starting && !over.firstChild && !room.perf.paused) begin(waits ? k : null); return; } room.press(k, t); }
   function setup() {
-    room?.stop(); over.replaceChildren(); main.hidden = false; main.textContent = 'Start'; main.disabled = false; again.hidden = true;
+    room?.stop(); if (!R) job.assign = arrangement(waits).assign; over.replaceChildren(); main.hidden = false; main.textContent = 'Start'; main.disabled = false; again.hidden = true;
     room = new Room(canvas, { ...job, waits, countIn: !waits, view: { still, nowAt: innerWidth < 700 ? 0.16 : 0.26, noteH: undefined, pad: 14, beat: innerWidth < 700 ? 74 : undefined }, onLoad: (x) => fill(status, `Tuning up, ${Math.round(x * 100)}%`), onCount: (n, s) => { let i = 0; const f = () => { if (dead || i >= n) return; fill(status, String(++i)); setTimeout(f, s * 1000); }; f(); }, onFrame: frame, onEnd: end, onPress: (k) => { const f = fills[live.indexOf(k)]; if (!f) return; f.b.classList.remove('hit'); void f.b.offsetWidth; f.b.classList.add('hit'); } });
     fill(status, waits ? 'It stops at every outline until that person plays. Press anything to start.' : R ? 'You’ll hear the others where they played. Four clicks, then go.' : 'Four clicks, then it keeps going. Press when your shape is full.'); frame(room.perf);
   }

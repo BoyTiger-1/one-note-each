@@ -17,14 +17,20 @@ export const currentTune = () => tuneById(S.tuneId) || own || TUNES[0];
 export function useTune(t) { if (!t.builtin) own = t; S.tuneId = t.id; S.bpm = null; S.swaps = {}; relay = null; keep(); }
 export const bpmOf = () => S.bpm || currentTune().bpm;
 
-let memo = { k: '' };
-/** The current share-out, worked out once per change. Hand-made swaps are laid on top. */
-export function arrangement() {
-  const tune = currentTune(), bpm = bpmOf(), k = JSON.stringify([tune.id, tune.notes.length, tune.notes, bpm, S.turn, S.style, S.low, S.band.map((p) => [p.gap, p.spread]), S.swaps]);
-  if (memo.k === k) return memo.v;
+const memo = new Map();
+/**
+ * The current share-out, worked out once per change. Hand-made swaps are laid on top.
+ * If the tune waits for people, notes nobody could reach in time are given out too:
+ * whoever has had the longest rest gets them, and the tune stops until they are ready.
+ */
+export function arrangement(waits = S.waits) {
+  const tune = currentTune(), bpm = bpmOf(), k = JSON.stringify([tune.id, tune.notes.length, tune.notes, bpm, S.turn, S.style, S.low, S.band.map((p) => [p.gap, p.spread]), S.swaps, waits]);
+  if (memo.has(k)) return memo.get(k);
   const events = eventsOf(tune, S.low), r = shareOut(events, S.band, { bpm, bar: tune.bar, pickup: tune.pickup, turn: S.turn, style: S.style });
+  let given = 0;
+  if (waits) { const last = S.band.map(() => -1e9); r.assign.forEach((p, i) => { const t = (events[i].t * 60) / bpm; if (p < 0) { p = 0; S.band.forEach((b, j) => { if ((t - last[j]) / b.gap > (t - last[p]) / S.band[p].gap) p = j; }); r.assign[i] = p; given++; } last[p] = t; }); }
   for (const [i, p] of Object.entries(S.swaps)) if (events[i] && p < S.band.length) r.assign[i] = p;
-  const v = { tune, bpm, events, ...r, covered: r.assign.filter((p) => p >= 0).length }; memo = { k, v }; return v;
+  const v = { tune, bpm, events, ...r, given, covered: r.assign.filter((p) => p >= 0).length }; if (memo.size > 20) memo.clear(); memo.set(k, v); return v;
 }
 /** A tune that arrived by link: some chairs already recorded, one being filled now. */
 export let relay = null; export const setRelay = (r) => { relay = r; };

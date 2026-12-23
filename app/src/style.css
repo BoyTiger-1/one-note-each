@@ -99,7 +99,7 @@ summary{cursor:pointer;padding:12px 0;font-weight:700}
 .who{display:flex;flex-wrap:wrap;gap:6px 30px;padding:16px var(--m) 0}.who-one{display:grid;grid-template-columns:52px auto;column-gap:12px;background:none;border:0;border-bottom:3px solid transparent;padding:8px 0;text-align:left;cursor:pointer}.who-one svg{width:52px;height:30px;grid-row:span 2;align-self:center}.who-one[aria-pressed=true]{border-color:var(--ink)}.who-one span{font-size:.95rem;color:var(--soft)}
 .p-opts{display:grid;grid-template-columns:1.2fr .8fr 1.1fr 1.2fr;gap:30px clamp(24px,4vw,64px);margin:26px var(--m) 0;padding:24px 0 50px;border-top:2px solid var(--ink)}.p-take{display:grid;gap:12px;justify-items:start;align-content:start}.words{width:100%}.wordsin{display:grid;gap:18px}.wordsin ul{margin:6px 0 0;padding-left:20px}
 .menu{position:absolute;z-index:8;background:var(--ink);color:#fff;padding:12px;width:220px;display:grid}.menu p{padding:4px 8px 8px}.menu button{display:flex;gap:12px;align-items:center;background:none;border:0;padding:9px 8px;text-align:left;cursor:pointer;min-height:42px}.menu button:hover,.menu button:focus-visible{background:rgba(255,255,255,.16);outline-color:var(--ground);outline-offset:-3px}.menu svg{width:38px;height:20px;background:var(--ground);padding:2px;box-sizing:content-box}.menu i{width:42px}
-.phones{padding:50px var(--m);background:var(--ink);color:#fff;display:grid;gap:18px}.phones .fine{color:#fff}.qrs{display:flex;flex-wrap:wrap;gap:26px}.qrs>div{display:grid;gap:8px}.qr{width:190px;height:190px;display:block}
+.phones{padding:50px var(--m);background:var(--ink);color:#fff;display:grid;gap:18px}.phones .fine{color:#fff}.qrs{display:flex;flex-wrap:wrap;gap:26px}.qrs>div{display:grid;gap:8px}.qr{width:172px;height:172px;display:block}
 .sheets{display:none}
 
 /* Play */
@@ -146,3 +146,6 @@ summary{cursor:pointer;padding:12px 0;font-weight:700}
 .how-s ul+p{margin-top:16px}
 @media (max-width:900px){.shelf.empty>.blank{display:none}.write .bar{display:grid;grid-template-columns:minmax(0,1fr)}.write .bar input{width:100%}.tunes canvas{height:190px}.root canvas{height:300px}}
 .phones .btn.big{justify-self:start;min-width:230px}
+.p-name input::placeholder{color:var(--soft);opacity:1}
+.phones{grid-template-columns:minmax(300px,1fr) 1.6fr;gap:30px 60px;align-items:start}.phones>div:first-child{display:grid;gap:18px}
+@media (max-width:900px){.phones{grid-template-columns:1fr}.play-stage:has(.over *){min-height:480px}}
