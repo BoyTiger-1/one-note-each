@@ -2,11 +2,11 @@
 import { h, svg } from './ui.js';
 import { figure, pour, hop } from './figures.js';
 import { nameOf } from './store.js';
-import { inputShort } from './input.js';
+import { fingers, inputShort } from './input.js';
 export function makePads(P, live, { down, up }) {
-  const box = h('div', { class: 'pads', style: `--n:${live.length}` });
+  const box = h('div', { class: 'pads', style: `--n:${live.length};--c:${live.length < 5 ? live.length : Math.ceil(live.length / 2)};--r:${live.length < 5 ? 1 : 2}` });
   const list = live.map((k) => {
-    const p = P[k], f = svg(figure(p.seat, p.voice, { mode: 'gauge' })), b = h('button', { type: 'button', class: 'pad', onPointerdown: (e) => { if (e.button) return; e.preventDefault(); b.setPointerCapture?.(e.pointerId); down(k, performance.now() / 1000); }, onPointerup: () => up(k), onPointercancel: () => up(k), onClick: (e) => { if (e.detail === 0) { down(k, performance.now() / 1000); up(k); } } }, f, h('span', {}, h('strong', {}, nameOf(p)), p.input?.type !== 'touch' && h('small', {}, inputShort(p.input))));
+    const p = P[k], f = svg(figure(p.seat, p.voice, { mode: 'gauge' })), b = h('button', { type: 'button', class: 'pad', onPointerdown: (e) => { if (e.button) return; e.preventDefault(); b.setPointerCapture?.(e.pointerId); down(k, performance.now() / 1000); }, onPointerup: () => up(k), onPointercancel: () => up(k), onClick: (e) => { if (e.detail === 0) { down(k, performance.now() / 1000); up(k); } } }, f, h('span', {}, h('strong', {}, nameOf(p)), p.input?.type !== 'touch' && h('small', {}, p.input?.type === 'key' && fingers() ? 'Tap here' : inputShort(p.input))));
     box.append(b); return { b, f };
   });
   return {

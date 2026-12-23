@@ -4,7 +4,7 @@ import { figure, hop } from '../figures.js';
 import { TUNES } from '../core/tunes.js';
 import { PACES } from '../core/measure.js';
 import { newPlayer, newBand, shareFor, session as S, keep, useTune, all, quickBand } from '../store.js';
-import { inputName } from '../input.js';
+import { fingers, inputName } from '../input.js';
 import { sound, panOf } from '../audio.js';
 import { tuneSheet, footer } from '../scraps.js';
 const NOTE = [67, 64, 60, 72, 69, 62, 65, 71];
@@ -15,7 +15,7 @@ export default function start(root) {
   const band = () => { const b = people.slice(0, n).map(({ slow, ...p }) => { const q = PACES[slow ? 3 : 1]; return { ...p, gap: q.gap, spread: q.spread }; }); return n === 1 ? [b[0], ...quickBand(1).slice(1)] : b; };
   function draw(fresh = -1) {
     num.textContent = n; less.disabled = n <= 1; more.disabled = n >= 8;
-    fill(crew, people.slice(0, n).map((p, k) => { const f = svg(figure(p.seat, p.voice)); return h('li', { class: k === fresh ? 'enter' : '' }, h('button', { type: 'button', class: 'who-fig', 'aria-label': `Hear player ${'ABCDEFGH'[k]}`, onClick: () => { sound(p, NOTE[k], 0.5, { pan: panOf(k, n) }); hop(f); } }, f), h('input', { type: 'text', value: p.name, maxLength: 24, placeholder: `Player ${'ABCDEFGH'[k]}`, 'aria-label': `Name of player ${'ABCDEFGH'[k]}`, autocomplete: 'off', onInput: (e) => { p.name = e.target.value; } }), h('label', { class: 'slow' }, h('input', { type: 'checkbox', checked: p.slow, onChange: (e) => { p.slow = e.target.checked; pick(); say(p.slow ? 'They will get long, slow notes.' : 'They will get quicker notes.'); } }), 'Needs longer'), h('small', {}, inputName(p.input))); }));
+    fill(crew, people.slice(0, n).map((p, k) => { const f = svg(figure(p.seat, p.voice)); return h('li', { class: k === fresh ? 'enter' : '' }, h('button', { type: 'button', class: 'who-fig', 'aria-label': `Hear player ${'ABCDEFGH'[k]}`, onClick: () => { sound(p, NOTE[k], 0.5, { pan: panOf(k, n) }); hop(f); } }, f), h('input', { type: 'text', value: p.name, maxLength: 24, placeholder: `Player ${'ABCDEFGH'[k]}`, 'aria-label': `Name of player ${'ABCDEFGH'[k]}`, autocomplete: 'off', onInput: (e) => { p.name = e.target.value; } }), h('label', { class: 'slow' }, h('input', { type: 'checkbox', checked: p.slow, onChange: (e) => { p.slow = e.target.checked; pick(); say(p.slow ? 'They will get long, slow notes.' : 'They will get quicker notes.'); } }), 'Needs longer'), h('small', {}, (fingers() ? 'Tap to play' : inputName(p.input)))); }));
     pick();
   }
   function pick() {

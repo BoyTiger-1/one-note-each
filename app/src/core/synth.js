@@ -24,9 +24,10 @@ export function renderNote(voice, midi, dur, sr = RATE) {
   } else if (voice === 'wood') {
     for (const [r, a, d] of [[1, 0.95, 0.34], [3.93, 0.26, 0.1], [9.2, 0.1, 0.04]]) partial(out, sr, f * r, a, (t) => Math.min(1, t / 0.002) * Math.exp(-t / (d * Math.min(1.6, 260 / f + 0.5))));
   } else if (voice === 'string') {
-    const N = sr / f, L = Math.floor(N), buf = new Float32Array(L + 2); let seed = 11 + midi;
+    const N = sr / f - 0.28 /* the smoothing in the loop adds 0.28 of a sample */, L = Math.floor(N), buf = new Float32Array(L + 2); let seed = 11 + midi;
     for (let i = 0; i < L; i++) { seed = (seed * 16807) % 2147483647; buf[i] = seed / 1073741823 - 1; }
-    for (let k = 0; k < 2; k++) for (let i = 1; i < L; i++) buf[i] = 0.5 * (buf[i] + buf[i - 1]);
+    for (let k = 0; k < 4; k++) for (let i = 1; i < L; i++) buf[i] = 0.5 * (buf[i] + buf[i - 1]);
+    let mid = 0; for (let i = 0; i < L; i++) mid += buf[i] / L; for (let i = 0; i < L; i++) buf[i] -= mid; // a pluck that starts off centre stays off centre
     const line = new Float32Array(out.length), keep = Math.exp(-1 / (f * 0.75)); const fr = N - L;
     for (let i = 0; i < out.length; i++) { if (i < L) line[i] = buf[i]; else { const a = line[i - L], b = line[i - L - 1] || 0, c = line[i - L - 2] || 0; const y1 = a * (1 - fr) + b * fr, y2 = b * (1 - fr) + c * fr; line[i] = keep * (0.72 * y1 + 0.28 * y2); } out[i] = line[i] * 1.5 * (i / sr < dur ? 1 : Math.max(0, 1 - (i / sr - dur) / tail)); }
   } else if (voice === 'voice') {
@@ -87,7 +88,7 @@ export function singWith(x, sr, midi, dur, pitch = findPitch(x, sr)) {
       out[i] = v * env(i / sr); pos += r;
     }
   } else {
-    const D = sr / f, L = Math.floor(D), z = D - L, g = Math.exp(-1 / (f * 0.7)), y = new Float32Array(n);
+    const D = sr / f - 0.2, L = Math.floor(D), z = D - L, g = Math.exp(-1 / (f * 0.7)), y = new Float32Array(n);
     for (let i = 0; i < n; i++) { const a = y[i - L] || 0, b = y[i - L - 1] || 0, c = y[i - L - 2] || 0; y[i] = 0.35 * (x[i] || 0) + g * (0.8 * (a * (1 - z) + b * z) + 0.2 * (b * (1 - z) + c * z)); out[i] = (y[i] + 0.12 * (x[i] || 0)) * env(i / sr); }
   }
   return level(out, sr);

@@ -57,7 +57,7 @@ function first(root) {
   function reset() {
     back?.stop(); room?.stop(); at.clear(); sung.clear(); shown = false; last = null;
     room = new Room(canvas, { events, assign: r.assign, players, tune: cut, bpm, waits: true, countIn: false, view: { mode: 'rows', perRow: innerWidth < 700 ? 2 : 4, fat: 0.42, top: 6 }, onFrame: frame, onEnd: finish, onPress: (k, hit) => { hop(figOf(0)); if (hit && !shown) { shown = true; fill(sub, 'You’re in. They’ll wait at every red outline.'); begin.textContent = 'Play your note'; } } });
-    room.frieze.set({ look }); lendYou(hit); youWait(true); gazeAtYou(); begin.textContent = 'Play the first note'; fill(h1, 'This tune is missing you.'); fill(sub, 'The red outlines are your notes. Press ', h('b', {}, 'space'), ' or tap. The band will wait.'); fill(acts, begin);
+    room.frieze.set({ look }); lendYou(hit); youWait(true); gazeAtYou(); begin.textContent = 'Play the first note'; fill(h1, 'This tune is missing you.'); fill(sub, 'The red outlines are your notes. ', matchMedia('(hover:none)').matches ? 'Tap anywhere.' : ['Press ', h('b', {}, 'space'), ' or click anywhere.'], ' The band will wait.'); fill(acts, begin);
   }
   function hit() { if (room.running) room.press(0, performance.now() / 1000); else if (!room.starting && !last) room.start({ firstPress: 0 }); }
   function finish(f) {

@@ -1,5 +1,7 @@
 // Anything a person can do on purpose, turned into "player k pressed".
 export const keyName = (code) => ({ Space: 'Space bar', Enter: 'Enter', Tab: 'Tab', Backspace: 'Backspace', ArrowUp: 'Up arrow', ArrowDown: 'Down arrow', ArrowLeft: 'Left arrow', ArrowRight: 'Right arrow' })[code] || code.replace(/^Key|^Digit/, '').replace(/^Numpad/, 'Number pad ');
+/** A phone or tablet, where a key name alone would leave people stuck. */
+export const fingers = () => matchMedia('(hover:none) and (pointer:coarse)').matches;
 export const inputName = (i) => (!i ? 'Not set' : i.type === 'key' ? keyName(i.code) : i.type === 'pad' ? `Controller button ${i.button + 1}${i.pad ? ` on controller ${i.pad + 1}` : ''}` : i.type === 'mic' ? 'Any sound' : i.type === 'move' ? 'Any movement' : i.type === 'touch' ? 'Touching the screen' : 'Not set');
 export const inputShort = (i) => (!i ? '' : i.type === 'key' ? keyName(i.code).replace(' bar', '').replace(' arrow', '') : i.type === 'pad' ? `Button ${i.button + 1}` : i.type === 'mic' ? 'Sound' : i.type === 'move' ? 'Move' : 'Touch');
 const same = (a, b) => a && b && a.type === b.type && (a.type === 'key' ? a.code === b.code : a.type === 'pad' ? a.pad === b.pad && a.button === b.button : false);

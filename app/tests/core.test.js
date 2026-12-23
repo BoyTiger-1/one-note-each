@@ -81,7 +81,11 @@ test('phones line up from four taps, even with a sloppy one', () => { const beat
 test('voices are in tune, not clipped, and end quietly', () => { for (const v of VOICES) for (const m of [48, 64, 76]) { const x = renderNote(v.id, m, 0.6); let pk = 0; for (const s of x) { assert.ok(Number.isFinite(s)); pk = Math.max(pk, Math.abs(s)); } assert.ok(pk <= 0.86 && pk > 0.1, v.id); assert.ok(Math.abs(x.at(-1)) < 0.01, v.id); const f = findPitch(x, 32000, 60, 1500), want = 440 * 2 ** ((m - 69) / 12); if (v.id !== 'bell') { const c = 1200 * Math.log2(f.f / want), off = c - 1200 * Math.round(c / 1200); assert.ok(Math.abs(off) < 15, `${v.id} ${m} ${c}`); } } });
 test('any recorded sound can sing: a hum is moved, a clap rings a string', () => {
   const sr = 16000, hum = Float32Array.from({ length: sr }, (_, i) => Math.sin((2 * Math.PI * 155 * i) / sr) + 0.4 * Math.sin((2 * Math.PI * 310 * i) / sr)), clap = Float32Array.from({ length: sr / 4 }, (_, i) => (rnd() * 2 - 1) * Math.exp(-i / 300));
-  assert.ok(findPitch(hum, sr).sure > 0.95); assert.ok(!(findPitch(clap, sr)?.sure > 0.82)); for (const x of [hum, clap]) for (const m of [55, 67]) { const f = findPitch(singWith(x, sr, m, 1), sr), want = 440 * 2 ** ((m - 69) / 12); assert.ok(Math.abs(1200 * Math.log2(f.f / want)) < 30, `${m} ${f.f} ${want}`); }
+  assert.ok(findPitch(hum, sr).sure > 0.95); assert.ok(!(findPitch(clap, sr)?.sure > 0.82)); for (const x of [hum, clap]) for (const m of [55, 67]) {
+    // Measured with a narrow sweep and not findPitch, which can name a plucked string an octave low.
+    const y = singWith(x, sr, m, 1), want = 440 * 2 ** ((m - 69) / 12), n = sr / 2, power = (f) => { let re = 0, im = 0; for (let i = 0; i < n; i++) { const w = 0.5 - 0.5 * Math.cos((2 * Math.PI * i) / n), a = (2 * Math.PI * f * i) / sr; re += y[1600 + i] * w * Math.cos(a); im += y[1600 + i] * w * Math.sin(a); } return Math.hypot(re, im); };
+    let top = 0, cents = 0; for (let c = -60; c <= 60; c += 3) { const e = power(want * 2 ** (c / 1200)); if (e > top) { top = e; cents = c; } } assert.ok(Math.abs(cents) <= 9, `${m} is ${cents} cents out`); assert.ok(power(want / 2) < top * 0.05, 'not an octave low');
+  }
   assert.equal(trimSound(new Float32Array(1000), sr), null);
 });
 test('sound file is valid stereo WAV', () => { const b = wav(mix([{ at: 0, buf: renderNote('wood', 60, 0.2), pan: -0.5 }])), v = new DataView(b); assert.equal(v.getUint32(0), 0x52494646); assert.equal(v.getUint32(40, true), b.byteLength - 44); assert.equal(v.getUint16(22, true), 2); });
