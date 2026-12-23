@@ -10,14 +10,19 @@ export function h(tag, props, ...kids) {
 }
 const add = (e, kids) => { for (const k of kids.flat(9)) if (k !== null && k !== undefined && k !== false) e.append(k instanceof Node ? k : document.createTextNode(String(k))); };
 export const fill = (e, ...kids) => { e.replaceChildren(); add(e, kids); return e; };
-/** Only for SVG made by our own print.js and shapes.js, which escape all text. */
+/** Only for SVG made by our own print.js, art.js, concert.js and figures.js, which escape all text. */
 export const svg = (s) => { const t = document.createElement('template'); t.innerHTML = s; return t.content.firstElementChild; };
 export const link = (href, text, cls) => h('a', { href, class: cls }, text);
 export const button = (text, onClick, cls = '', more) => h('button', { type: 'button', class: cls, onClick, ...more }, text);
 
 let live;
 export function say(text) { live ||= document.getElementById('live'); live.textContent = ''; setTimeout(() => { live.textContent = text; }, 40); }
-let toastT; export function toast(text) { const t = document.getElementById('toast'); t.textContent = text; t.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('on'), 3600); say(text); }
+let toastT;
+/** A short message. With `undo`, it stays longer and offers a way back. */
+export function toast(text, undo) {
+  const t = document.getElementById('toast'); clearTimeout(toastT); fill(t, h('span', {}, text), undo && button('Undo', () => { t.classList.remove('on'); t.inert = true; undo(); }, 'text')); t.classList.add('on'); t.inert = !undo; say(text);
+  toastT = setTimeout(() => { t.classList.remove('on'); t.inert = true; }, undo ? 9000 : 3600);
+}
 export function save(name, data, type) { const u = URL.createObjectURL(data instanceof Blob ? data : new Blob([data], { type })); const a = h('a', { href: u, download: name }); document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 4000); }
 export const slug = (s) => s.toLowerCase().normalize('NFD').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'tune';
 

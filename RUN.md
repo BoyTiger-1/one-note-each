@@ -8,7 +8,7 @@ npm install
 npm run dev
 ```
 
-Open http://localhost:5116
+Open http://localhost:5132
 
 `npm run build` writes the static site to `app/dist`. All paths are relative, so it can be served from any folder. `npm run preview` serves that build on the same port.
 

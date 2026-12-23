@@ -1,17 +1,17 @@
 import { h, fill, link, button, say, svg } from '../ui.js';
 import { session as S, keep, nameOf } from '../store.js';
-import { SEATS, shapePath, INK } from '../core/shapes.js';
+import { figure, pour, hop } from '../figures.js';
 import { tryOut, paceName } from '../core/measure.js';
 import { listen } from '../input.js';
 import { sound, click, audio } from '../audio.js';
 
 export default async function tryout(root, [k]) {
-  const at = Math.min(S.band.length - 1, Math.max(0, Number(k) || 0)), p = S.band[at], W = 600, H = 300, EVERY = 2.4, N = 8;
-  const clip = `t${at}`, pic = svg(`<svg viewBox="-4 -4 ${W + 8} ${H + 8}" aria-hidden="true"><defs><clipPath id="${clip}"><rect class="gauge" x="0" y="0" width="0" height="${H}"/></clipPath></defs><path d="${shapePath(p.seat, 0, 0, W, H)}" fill="${SEATS[p.seat].ink}" opacity=".16"/><path d="${shapePath(p.seat, 0, 0, W, H)}" fill="${SEATS[p.seat].ink}" clip-path="url(#${clip})"/><path d="${shapePath(p.seat, 0, 0, W, H)}" fill="none" stroke="${INK}" stroke-width="4"/></svg>`), gauge = pic.querySelector('.gauge');
+  const at = Math.min(S.band.length - 1, Math.max(0, Number(k) || 0)), p = S.band[at], W = 600, EVERY = 2.4, N = 8;
+  const pic = svg(figure(p.seat, p.voice, { mode: 'gauge' })), gauge = { setAttribute: (_, v) => { pour(pic, v / W); pad.dataset.full = v / W; } };
   const pad = h('button', { type: 'button', class: 'try-pad', 'aria-label': 'Your button' }, pic), h1 = h('h1', {}, `Let’s find your pace, ${nameOf(p)}.`), text = h('p', { class: 'lede' }), acts = h('div', { class: 'acts' });
   root.append(h('div', { class: 'try' }, h('div', {}, h1, text, acts), pad));
   let phase = 'idle', cues = [], onCue = [], free = [], raf, timers = [], dead = false;
-  const down = (_, t) => { if (phase === 'cue') onCue.push(t); else if (phase === 'free') free.push(t); else return; sound(p, 67, 0.3); pad.classList.remove('hit'); void pad.offsetWidth; pad.classList.add('hit'); };
+  const down = (_, t) => { if (phase === 'cue') onCue.push(t); else if (phase === 'free') free.push(t); else return; sound(p, 67, 0.3); hop(pic); };
   const ear = await listen([{ ...p, shake: 0.001 }], { onDown: down, active: () => phase === 'cue' || phase === 'free' });
   pad.addEventListener('pointerdown', (e) => { e.preventDefault(); down(0, performance.now() / 1000); }); const lift = () => {}; addEventListener('pointerup', lift);
   const wait = (s) => new Promise((r) => timers.push(setTimeout(r, s * 1000)));
@@ -28,7 +28,7 @@ export default async function tryout(root, [k]) {
     if (onCue.length + free.length < 3) { fill(h1, 'We didn’t see enough presses.'); fill(text, 'Check that your key or switch works on the band page, or set the pace by hand there.'); fill(acts, button('Try again', part1, 'btn'), link('#/band', 'Back to the band', 'btn plain')); return; }
     fill(h1, `${paceName(r.gap)}.`); h1.dataset.title = 'Your pace';
     fill(text, h('span', { class: 'block' }, `You’re comfortable leaving ${r.gap.toFixed(1)} seconds between presses.`), h('span', { class: 'block' }, Math.abs(r.lead) < 0.06 ? 'You press right with the cue.' : r.lead > 0 ? `You usually press ${r.lead.toFixed(2)} seconds after the cue, so we’ll show your notes that much sooner.` : `You usually press ${(-r.lead).toFixed(2)} seconds before the cue, so we’ll show your notes that much later.`), r.shake > 0.09 && h('span', { class: 'block' }, `Some presses came in quick pairs. We’ll ignore a second press within ${r.shake.toFixed(2)} seconds.`));
-    say(text.textContent); fill(acts, button('Use this', () => { Object.assign(p, { gap: r.gap, lead: Math.abs(r.lead) < 0.06 ? 0 : r.lead, spread: r.spread, shake: r.shake }); S.swaps = {}; keep(); location.hash = '#/band'; }, 'btn'), button('Try again', part1, 'btn plain'), link('#/band', 'Leave it as it was', 'btn plain')); acts.firstChild.focus();
+    say(text.textContent); fill(acts, button('Use this', () => { Object.assign(p, { gap: r.gap, lead: Math.abs(r.lead) < 0.06 ? 0 : r.lead, spread: r.spread, shake: r.shake, tried: true }); S.swaps = {}; keep(); location.hash = '#/band'; }, 'btn'), button('Try again', part1, 'btn plain'), link('#/band', 'Leave it as it was', 'btn plain')); acts.firstChild.focus();
   }
   intro(); return () => { dead = true; cancelAnimationFrame(raf); timers.forEach(clearTimeout); ear.stop(); };
 }

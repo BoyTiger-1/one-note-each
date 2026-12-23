@@ -1,6 +1,6 @@
-// Pictures for docs/. Needs the site on http://localhost:5116 (npm run dev). node tests/screens.mjs 1440 900
+// Pictures for docs/. Needs the site on http://localhost:5132 (npm run dev). node tests/screens.mjs 1440 900
 import { chromium } from 'playwright-core';
-const [W, H] = [Number(process.argv[2] || 1440), Number(process.argv[3] || 900)], out = new URL('../../docs/', import.meta.url).pathname, base = 'http://localhost:5116/?test';
+const [W, H] = [Number(process.argv[2] || 1440), Number(process.argv[3] || 900)], out = new URL('../../docs/', import.meta.url).pathname, base = 'http://localhost:5132/?test';
 const exe = process.env.CHROME || `${process.env.HOME}/Library/Caches/ms-playwright/chromium_headless_shell-1248/chrome-headless-shell-mac-arm64/chrome-headless-shell`;
 const b = await chromium.launch({ executablePath: exe }), p = await (await b.newContext({ viewport: { width: W, height: H } })).newPage(), shot = async (n) => { await p.waitForTimeout(450); await p.screenshot({ path: `${out}${n}-${W}.png` }); }, go = async (h) => { await p.goto('about:blank'); await p.goto(base + '#/' + h); await p.waitForSelector('.page h1'); }, btn = (n) => p.getByRole('button', { name: n, exact: true });
 await go(''); await shot('home'); for (let i = 0; i < 3; i++) { await p.keyboard.press('Space'); await p.waitForTimeout(1500); } await shot('home-playing');

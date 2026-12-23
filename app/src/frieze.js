@@ -13,6 +13,7 @@ export class Frieze {
     const g = this.g, p = this.assign[i], seat = p < 0 ? 3 : this.players[p].seat, ink = p < 0 ? INK : SEATS[seat].ink;
     const s = this.look ? this.look(i, p) : { ink: p < 0 ? 0 : 1, line: p < 0 ? 1.5 : 0, dash: p < 0 };
     if (s.up) y -= hh * 0.1;
+    if (s.pop) { const k = 1 + 0.45 * s.pop; x -= (w * (k - 1)) / 2; y -= (hh * (k - 1)) / 2; w *= k; hh *= k; }
     if (s.ink) { g.globalAlpha = s.ink; g.globalCompositeOperation = 'multiply'; g.fillStyle = ink; g.fill(new Path2D(shapePath(seat, x + (s.off || 0) * px, y, w, hh))); g.globalCompositeOperation = 'source-over'; g.globalAlpha = 1; }
     if (s.line) { g.lineWidth = s.line; g.strokeStyle = s.ink && !s.own ? INK : ink; g.setLineDash(s.dash ? [6, 6] : []); g.stroke(new Path2D(shapePath(seat, x, y, w, hh))); g.setLineDash([]); }
     if (s.tag && hh > 26 && w > 22) { g.fillStyle = s.ink === 1 ? '#fff' : ink; g.font = `600 ${Math.min(22, hh * 0.36)}px "Atkinson Hyperlegible Next Variable"`; g.textBaseline = 'middle'; g.textAlign = 'center'; g.fillText(letter(seat), x + (seat === 2 ? Math.min(w * 0.26, hh * 0.5) : Math.min(w / 2, hh * 0.7)), y + hh * (seat === 2 ? 0.72 : seat === 4 ? 0.22 : seat === 6 ? 0.76 : 0.55)); }

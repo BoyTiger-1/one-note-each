@@ -5,15 +5,15 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>One Note Each</title>
 <meta name="description" content="One tune, shared between people. Everyone gets one button and the notes that suit them.">
-<meta name="theme-color" content="#f8c3cd">
+<meta name="theme-color" content="#f2a7b8">
 <link rel="icon" href="./icon.svg" type="image/svg+xml">
 </head>
 <body>
 <a class="skip" href="#main">Skip to the page</a>
-<header id="head"></header>
 <main id="main" tabindex="-1"><noscript>One Note Each needs JavaScript to make sound.</noscript></main>
+<nav id="stage" aria-label="The band. Each player opens a page."></nav>
 <div id="live" class="sr" aria-live="polite"></div>
-<div id="toast" aria-hidden="true"></div>
+<div id="toast" inert></div>
 <script type="module" src="/src/main.js"></script>
 </body>
 </html>
