@@ -1,0 +1,106 @@
+{
+ "bands": 80,
+ "tunes": 12,
+ "overall": {
+  "full": 64,
+  "fullTurns": 27,
+  "ours": 88,
+  "turns": 80
+ },
+ "proved": 92,
+ "short": 0,
+ "brute": 300,
+ "press": 1,
+ "groups": [
+  {
+   "name": "No one needs long",
+   "note": "gaps under a second",
+   "ours": 87,
+   "turns": 75,
+   "notes": [
+    98,
+    95
+   ]
+  },
+  {
+   "name": "One person does",
+   "note": "1.5 to 5 seconds",
+   "ours": 82,
+   "turns": 29,
+   "notes": [
+    95,
+    88
+   ]
+  },
+  {
+   "name": "Half the band does",
+   "note": "",
+   "ours": 68,
+   "turns": 2,
+   "notes": [
+    92,
+    79
+   ]
+  },
+  {
+   "name": "Everyone does",
+   "note": "",
+   "ours": 19,
+   "turns": 0,
+   "notes": [
+    67,
+    56
+   ]
+  }
+ ],
+ "sources": [
+  [
+   "Ode to Joy",
+   "https://en.wikipedia.org/wiki/Ode_to_Joy"
+  ],
+  [
+   "Frère Jacques",
+   "https://en.wikipedia.org/wiki/Fr%C3%A8re_Jacques"
+  ],
+  [
+   "Arirang",
+   "https://en.wikipedia.org/wiki/Arirang"
+  ],
+  [
+   "Mo Li Hua",
+   "https://en.wikipedia.org/wiki/Mo_Li_Hua"
+  ],
+  [
+   "Auld Lang Syne",
+   "https://en.wikipedia.org/wiki/Auld_Lang_Syne"
+  ],
+  [
+   "Korobeiniki",
+   "https://en.wikipedia.org/wiki/Korobeiniki"
+  ],
+  [
+   "Scarborough Fair",
+   "https://en.wikipedia.org/wiki/Scarborough_Fair_(ballad)"
+  ],
+  [
+   "Amazing Grace",
+   "https://en.wikipedia.org/wiki/Amazing_Grace"
+  ],
+  [
+   "Twinkle, Twinkle",
+   "https://en.wikipedia.org/wiki/Twinkle,_Twinkle,_Little_Star"
+  ],
+  [
+   "Brahms’s Lullaby",
+   "https://en.wikipedia.org/wiki/Wiegenlied_(Brahms)"
+  ],
+  [
+   "La Cucaracha",
+   "https://en.wikipedia.org/wiki/La_Cucaracha"
+  ],
+  [
+   "Hot Cross Buns",
+   "https://en.wikipedia.org/wiki/Hot_Cross_Buns_(song)"
+  ]
+ ]
+}

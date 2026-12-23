@@ -24,7 +24,7 @@ export function poster(take, { width = 1000, height = 1400 } = {}) {
   const perRow = n <= 4 ? 2 : land ? (n > 12 ? 8 : 4) : n > 20 ? 6 : 4;
   const rows = rowsOf(tune, perRow), span = Math.max(...rows.map((x) => x.end - x.t));
   const title = tune.title, ts = Math.min(150, (width - 2 * M) / (title.length * 0.47)), top = M + 34 + ts * 0.95 + 34, foot = 150 + (take.players.length > 4 ? 44 : 0);
-  const rh = (height - top - foot - 20) / rows.length, px = (width - 2 * M) / span, spb = 60 / take.bpm, h = Math.min(rh * 0.24, 74), usable = rh * 0.9 - h * (take.low ? 1.9 : 1);
+  const rh = (height - top - foot - 20) / rows.length, px = (width - 2 * M) / span, spb = 60 / take.bpm, h = Math.min(rh * 0.29, 88), usable = rh * 0.9 - h * (take.low ? 1.9 : 1);
   let holes = '', ink = '';
   rows.forEach((row, k) => {
     const y0 = top + k * rh;

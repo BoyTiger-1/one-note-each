@@ -15,10 +15,11 @@ export class Room {
   }
   look(i, p) {
     const f = this.perf, h = f.hits[i];
-    if (h) return h.auto && !h.off ? { ink: 1 } : { ink: 1, off: h.off / this.spb, line: 1.5 };
+    const e = this.events[i], up = f.pos >= f.time[i] && f.pos < f.time[i] + e.d * this.spb * 0.9;
+    if (h) return h.auto && !h.off ? { ink: 1, up } : { ink: 1, off: h.off / this.spb, line: 1.5, up };
     if (p >= 0 && this.players[p].kind === 'here' && !f.lost[i]) return { ink: f.holding === i ? 0.18 : 0, line: f.holding === i ? 4.5 : 3, own: true, tag: true };
     if (f.lost[i]) return { ink: 0, line: 1.5, dash: true, own: true };
-    return { ink: 0.2 };
+    return { ink: 1 };
   }
   notesToPrepare() { return this.events.map((e, i) => [this.players[this.assign[i]], e.p, e.d * this.spb]).filter(([p]) => p); }
   async start({ firstPress = null } = {}) {

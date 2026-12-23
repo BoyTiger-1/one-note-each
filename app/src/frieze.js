@@ -12,9 +12,10 @@ export class Frieze {
   shape(e, i, x, y, w, hh, px) {
     const g = this.g, p = this.assign[i], seat = p < 0 ? 3 : this.players[p].seat, ink = p < 0 ? INK : SEATS[seat].ink;
     const s = this.look ? this.look(i, p) : { ink: p < 0 ? 0 : 1, line: p < 0 ? 1.5 : 0, dash: p < 0 };
+    if (s.up) y -= hh * 0.1;
     if (s.ink) { g.globalAlpha = s.ink; g.globalCompositeOperation = 'multiply'; g.fillStyle = ink; g.fill(new Path2D(shapePath(seat, x + (s.off || 0) * px, y, w, hh))); g.globalCompositeOperation = 'source-over'; g.globalAlpha = 1; }
     if (s.line) { g.lineWidth = s.line; g.strokeStyle = s.ink && !s.own ? INK : ink; g.setLineDash(s.dash ? [6, 6] : []); g.stroke(new Path2D(shapePath(seat, x, y, w, hh))); g.setLineDash([]); }
-    if (s.tag && hh > 26 && w > 22) { g.fillStyle = s.ink === 1 ? '#fff' : ink; g.font = `600 ${Math.min(22, hh * 0.36)}px "Atkinson Hyperlegible Next Variable"`; g.textBaseline = 'middle'; g.fillText(letter(seat), x + Math.min(12, w * 0.24), y + hh * (seat === 2 ? 0.72 : seat === 4 ? 0.24 : 0.55)); }
+    if (s.tag && hh > 26 && w > 22) { g.fillStyle = s.ink === 1 ? '#fff' : ink; g.font = `600 ${Math.min(22, hh * 0.36)}px "Atkinson Hyperlegible Next Variable"`; g.textBaseline = 'middle'; g.textAlign = 'center'; g.fillText(letter(seat), x + (seat === 2 ? Math.min(w * 0.26, hh * 0.5) : Math.min(w / 2, hh * 0.7)), y + hh * (seat === 2 ? 0.72 : seat === 4 ? 0.22 : seat === 6 ? 0.76 : 0.55)); }
   }
 
   draw() {
@@ -29,9 +30,9 @@ export class Frieze {
   page() { const px = this.beat || (this.noteH || Math.min(150, this.h * 0.24)) * 1.35, bar = this.tune.bar; return Math.max(1, Math.floor((this.w - 80) / px / bar)) * bar; }
 
   rows() {
-    const per = this.perRow || 8, rows = rowsOf(this.tune, per), span = Math.max(...rows.map((r) => r.end - r.t)), px = this.w / span, rh = this.h / rows.length, hh = Math.min(rh * (this.fat || 0.26), 84), usable = rh * 0.92 - hh * (this.low ? 1.85 : 1);
-    rows.forEach((r, k) => this.events.forEach((e, i) => { if (e.t < r.t - 1e-6 || e.t >= r.end - 1e-6) return; const low = e.role === 'low'; this.shape(e, i, (e.t - r.t) * px, k * rh + (low ? usable + hh * 1.12 : this.hy(e) * usable), Math.max(4, Math.min(e.d, r.end - e.t) * px - 3), low ? hh * 0.64 : hh, px); }));
-    if (this.pos !== undefined && this.pos >= 0) { const k = rows.findIndex((r) => this.pos >= r.t && this.pos < r.end); if (k >= 0) { this.g.fillStyle = INK; this.g.fillRect((this.pos - rows[k].t) * px - 1.5, k * rh, 3, rh * 0.94); } }
+    const per = this.perRow || 8, rows = rowsOf(this.tune, per), span = Math.max(...rows.map((r) => r.end - r.t)), px = this.w / span, top = this.top || 0, rh = (this.h - top * 2) / rows.length, hh = Math.min(rh * (this.fat || 0.26), 84), usable = rh * 0.92 - hh * (this.low ? 1.85 : 1);
+    rows.forEach((r, k) => this.events.forEach((e, i) => { if (e.t < r.t - 1e-6 || e.t >= r.end - 1e-6) return; const low = e.role === 'low'; this.shape(e, i, (e.t - r.t) * px, top + k * rh + (low ? usable + hh * 1.12 : this.hy(e) * usable), Math.max(4, Math.min(e.d, r.end - e.t) * px - 3), low ? hh * 0.64 : hh, px); }));
+    if (this.pos !== undefined && this.pos >= 0) { const k = rows.findIndex((r) => this.pos >= r.t && this.pos < r.end); if (k >= 0) { this.g.fillStyle = INK; this.g.fillRect((this.pos - rows[k].t) * px - 1.5, top + k * rh, 3, rh * 0.94); } }
   }
 }
 export { GROUND, INK };

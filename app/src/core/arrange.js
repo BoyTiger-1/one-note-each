@@ -15,20 +15,20 @@ const EPS = 1e-6;
 export function mostNotes(times, gaps, cap = 6000) {
   const P = gaps.length, order = gaps.map((g, i) => i).sort((a, b) => gaps[a] - gaps[b]);
   const g = order.map((i) => gaps[i]);
-  let states = new Map([[g.map(() => 0).join(), { w: g.map(() => 0), c: 0 }]]);
+  let states = new Map([[g.map(() => 0).join(), { w: g.map(() => 0), c: 0, from: null, by: -1 }]]);
   let exact = true;
   for (let i = 0; i < times.length; i++) {
     const dt = i ? times[i] - times[i - 1] : 0;
     const next = new Map();
-    const put = (w, c) => {
+    const put = (w, c, from, by) => {
       for (let a = 0; a < P;) { let b = a + 1; while (b < P && g[b] === g[a]) b++; if (b - a > 1) { const s = w.slice(a, b).sort((x, y) => x - y); for (let k = a; k < b; k++) w[k] = s[k - a]; } a = b; }
       const key = w.map((x) => Math.round(x * 1e4)).join(); const old = next.get(key);
-      if (!old || old.c < c) next.set(key, { w, c });
+      if (!old || old.c < c) next.set(key, { w, c, from, by });
     };
     for (const s of states.values()) {
       const w = s.w.map((x) => (x - dt > EPS ? x - dt : 0));
-      put(w.slice(), s.c);
-      for (let p = 0; p < P; p++) if (w[p] === 0 && !(p && g[p] === g[p - 1] && w[p - 1] === 0)) { const v = w.slice(); v[p] = g[p]; put(v, s.c + 1); }
+      put(w.slice(), s.c, s, -1);
+      for (let p = 0; p < P; p++) if (w[p] === 0 && !(p && g[p] === g[p - 1] && w[p - 1] === 0)) { const v = w.slice(); v[p] = g[p]; put(v, s.c + 1, s, g[p]); }
     }
     let best = 0; for (const s of next.values()) best = Math.max(best, s.c);
     for (const [k, s] of next) if (s.c <= best - P) next.delete(k);
@@ -38,8 +38,12 @@ export function mostNotes(times, gaps, cap = 6000) {
       states = new Map(keep);
     } else states = next;
   }
-  let best = 0; for (const s of states.values()) best = Math.max(best, s.c);
-  return { best, exact };
+  let top = null; for (const s of states.values()) if (!top || s.c > top.c) top = s;
+  // Replay the winning path. It remembers which pace was used, so any ready person with that pace will do.
+  const by = []; for (let s = top; s && s.from; s = s.from) by.unshift(s.by);
+  const last = gaps.map(() => -1e9), used = gaps.map(() => 0);
+  const assign = by.map((gap, i) => { if (gap < 0) return -1; let k = -1; gaps.forEach((x, p) => { if (x === gap && times[i] - last[p] >= x - EPS && (k < 0 || used[p] < used[k])) k = p; }); if (k >= 0) { last[k] = times[i]; used[k]++; } return k; });
+  return { best: top ? top.c : 0, exact, assign };
 }
 const sum = (a) => a.reduce((x, y) => x + y, 0);
 
@@ -144,16 +148,20 @@ export function shareOut(events, players, opt) {
   }
   let best = beam[0].a, cost = costOf(events, players, best, opt, ctx);
   for (const s of beam.slice(0, 40)) { const c = costOf(events, players, s.a, opt, ctx); if (c < cost) { cost = c; best = s.a; } }
-  best = best.slice();
-  for (let pass = 0, moved = true; moved && pass < 12; pass++) {
-    moved = false;
-    for (let i = 0; i < N; i++) {
-      for (let p = 0; p < P; p++) if (p !== best[i]) { const old = best[i]; best[i] = p; const c = costOf(events, players, best, opt, ctx); if (c < cost - EPS) { cost = c; moved = true; } else best[i] = old; }
-      for (let j = i + 1; j < Math.min(N, i + 7); j++) if (best[i] !== best[j]) { [best[i], best[j]] = [best[j], best[i]]; const c = costOf(events, players, best, opt, ctx); if (c < cost - EPS) { cost = c; moved = true; } else [best[i], best[j]] = [best[j], best[i]]; }
+  const polish = (a, cost) => {
+    for (let pass = 0, moved = true; moved && pass < 12; pass++) {
+      moved = false;
+      for (let i = 0; i < N; i++) {
+        for (let p = 0; p < P; p++) if (p !== a[i]) { const old = a[i]; a[i] = p; const c = costOf(events, players, a, opt, ctx); if (c < cost - EPS) { cost = c; moved = true; } else a[i] = old; }
+        for (let j = i + 1; j < Math.min(N, i + 7); j++) if (a[i] !== a[j]) { [a[i], a[j]] = [a[j], a[i]]; const c = costOf(events, players, a, opt, ctx); if (c < cost - EPS) { cost = c; moved = true; } else [a[i], a[j]] = [a[j], a[i]]; }
+      }
     }
-  }
-  const covered = best.filter((p) => p >= 0).length;
+    return cost;
+  };
+  best = best.slice(); cost = polish(best, cost);
+  let covered = best.filter((p) => p >= 0).length;
   const top = covered === N ? { best: N, exact: true } : mostNotes(time, gaps);
+  if (top.best > covered) { best = top.assign.slice(); cost = polish(best, costOf(events, players, best, opt, ctx)); covered = best.filter((p) => p >= 0).length; }
   return { assign: best, covered, best: Math.max(top.best, covered), exact: top.exact, cost };
 }
 

@@ -14,20 +14,21 @@ const cut = { ...ode, id: 'ode-start', title: 'Ode to Joy', notes: ode.notes.fil
 export default function home(root) {
   const players = [0, 1, 2, 3].map((s) => ({ ...newPlayer(s, s ? 'standin' : 'here'), name: s ? `Stand-in ${letter(s)}` : 'You' })), bpm = 112;
   const events = eventsOf(cut, true), r = shareOut(events, [{ gap: 0.9, spread: 0.1 }, { gap: 0.5, spread: 0.05 }, { gap: 0.5, spread: 0.05 }, { gap: 1.9, spread: 0.05 }], { bpm, bar: 4, pickup: 0 });
-  const mineN = r.assign.filter((p) => p === 0).length;
+  const f0 = r.assign[0]; if (f0 > 0) r.assign = r.assign.map((p) => (p === 0 ? f0 : p === f0 ? 0 : p)); // the visitor opens the tune
   const canvas = h('canvas', { class: 'stage', 'aria-hidden': 'true' });
   const h1 = h('h1', {}, 'This tune is missing you.'), sub = h('p', { class: 'lede' }), acts = h('div', { class: 'acts' });
-  const hero = h('section', { class: 'hero' }, h('div', { class: 'top' }, h1, h('div', { class: 'side' }, sub, acts)), canvas);
+  const hero = h('section', { class: 'hero' }, h('div', { class: 'top' }, h1, h('div', { class: 'side' }, sub, acts)), h('div', { class: 'stage-box' }, canvas));
   let room, back, last = null, shown = false;
-  const view = () => ({ noteH: innerWidth < 700 ? 74 : Math.min(150, innerHeight * 0.15), nowAt: innerWidth < 700 ? 0.12 : 0.2, still: false, pad: 16 });
+  const view = () => ({ noteH: innerWidth < 700 ? 72 : Math.min(140, innerHeight * 0.135), nowAt: innerWidth < 700 ? 0.12 : 0.2, still: false, pad: 16 });
   const begin = h('button', { type: 'button', class: 'btn big' }, 'Play the first note');
   const lines = { idle: ['The red outlines are yours. The band plays up to each one, then stops and waits for you. Press ', h('b', {}, 'space'), ', click or tap.'], play: ['Now you’re in. Press at every red outline. There’s no hurry, they’ll wait.'] };
-  function reset() { back?.stop(); room?.stop(); room = new Room(canvas, { events, assign: r.assign, players, tune: cut, bpm, waits: true, countIn: false, view: view(), onEnd: finish, onPress: (k, hit) => { if (hit && !shown) { shown = true; fill(sub, ...lines.play); } } }); shown = false; fill(h1, 'This tune is missing you.'); fill(sub, ...lines.idle); fill(acts, begin, link('#/band', 'Make your own band', 'btn plain')); }
+  function reset() { back?.stop(); room?.stop(); room = new Room(canvas, { events, assign: r.assign, players, tune: cut, bpm, waits: true, countIn: false, view: { ...view(), mode: 'move' }, onEnd: finish, onPress: (k, hit) => { if (hit && !shown) { shown = true; fill(sub, ...lines.play); } } }); shown = false; fill(h1, 'This tune is missing you.'); fill(sub, ...lines.idle); fill(acts, begin, link('#/band', 'Make your own band', 'btn plain')); }
   function hit() { if (room.running) room.press(0, performance.now() / 1000); else if (!room.starting && !last) room.start({ firstPress: 0 }); }
   async function finish(f) {
-    last = { v: 1, id: newId(), tune: { ...cut, builtin: false, src: undefined }, bpm, low: true, players: players.map(({ name, seat, voice }) => ({ name, seat, voice })), assign: r.assign, hits: room.hits(), date: Date.now() };
+    last = { v: 1, id: newId(), tune: { ...cut, builtin: false, src: undefined }, bpm, low: true, players: players.map(({ name, seat, voice }) => ({ name, seat, voice })), assign: r.assign, hits: room.hits(), date: Date.now(), waits: true };
+    room.frieze.set({ mode: 'rows', perRow: innerWidth < 700 ? 2 : 4, fat: 0.36, top: 24, pos: -1, look: (i) => ({ ink: 1, off: (last?.hits[i]?.off || 0) * bpm / 60, line: last?.hits[i]?.auto ? 0 : 1.5 }) });
     const n = f.tally().n[0].played; fill(h1, `You put in ${plural(n, 'note')}.`); fill(sub, 'Now hear the same tune if you hadn’t come.');
-    const holes = button('Hear it without you', async () => { back?.stop(); room.frieze.look = (i, p) => (p === 0 ? { line: 3, own: true, dash: true } : { ink: room.frieze.pos * 60 / bpm >= events[i].t * 60 / bpm ? 1 : 0.2 }); back = await playBack(events.map((e, i) => ({ at: (e.t * 60) / bpm, d: (e.d * 60) / bpm, p: e.p, player: r.assign[i] })).filter((x) => x.player > 0), players, { onPos: (t) => { room.frieze.pos = Math.max(0, (t * bpm) / 60); room.frieze.draw(); }, onEnd: () => { fill(sub, 'Those gaps were yours. Nothing covers for you, because you were needed.'); say('Those gaps were yours.'); } }); }, 'btn');
+    const holes = button('Hear it without you', async () => { back?.stop(); room.frieze.look = (i, p) => (p === 0 ? { line: 3, own: true, dash: true } : { ink: 1, up: room.frieze.pos >= events[i].t && room.frieze.pos < events[i].t + events[i].d }); back = await playBack(events.map((e, i) => ({ at: (e.t * 60) / bpm, d: (e.d * 60) / bpm, p: e.p, player: r.assign[i] })).filter((x) => x.player > 0), players, { onPos: (t) => { room.frieze.pos = Math.max(0, (t * bpm) / 60); room.frieze.draw(); }, onEnd: () => { room.frieze.pos = -1; room.frieze.draw(); fill(sub, 'Those gaps were yours. Nothing covers for you, because you were needed.'); say('Those gaps were yours.'); } }); }, 'btn');
     fill(acts, holes, button('Keep the print', async () => { await put('takes', last); location.hash = '#/take/' + last.id; }, 'btn plain'), button('Again', () => { last = null; reset(); begin.focus(); }, 'btn plain'));
     if (document.activeElement === document.body || document.activeElement === begin || !document.activeElement?.isConnected) holes.focus(); say(`You put in ${plural(n, 'note')}. Now hear the same tune if you hadn’t come.`);
   }
@@ -36,12 +37,12 @@ export default function home(root) {
   addEventListener('keydown', key); reset();
 
   // Scene two: the same tune, any number of people, any pace.
-  const st = { n: 4, gap: 0.6 }, c2 = h('canvas', { class: 'share-canvas', role: 'img' }), big = h('h2', {}), more = h('p', { class: 'lede' }), fr = new Frieze(c2); let b2;
+  const st = { n: 4, gap: 3 }, c2 = h('canvas', { class: 'share-canvas', role: 'img' }), big = h('h2', {}), more = h('p', { class: 'lede' }), fr = new Frieze(c2); let b2;
   const all = eventsOf(ode, true); let cur;
   function solve() {
     const gaps = Array.from({ length: st.n }, (_, i) => (i === st.n - 1 ? st.gap : 0.45)); const pl = gaps.map((g, i) => ({ seat: i, voice: newPlayer(i).voice, gap: g, spread: 0.08 }));
     const o = shareOut(all, pl, { bpm: 104, bar: 4, pickup: 0 }); cur = { o, pl }; const k = st.n - 1, m = o.assign.filter((p) => p === k).length, L = letter(k), miss = all.length - o.covered;
-    fr.set({ mode: 'rows', perRow: innerWidth < 700 ? 4 : 8, tune: ode, events: all, assign: o.assign, players: pl, fat: 0.3, look: (i, p) => (p < 0 ? { line: 1.5, dash: true } : { ink: 1, tag: true }) });
+    fr.set({ mode: 'rows', perRow: innerWidth < 700 ? 4 : 8, tune: ode, events: all, assign: o.assign, players: pl, fat: 0.3, top: 36, look: (i, p) => (p < 0 ? { line: 1.5, dash: true } : { ink: 1, tag: true }) });
     fill(big, miss ? `${plural(miss, 'note')} ${miss === 1 ? 'has' : 'have'} nobody.` : 'Every note has somebody.');
     fill(more, `${SEATS[k].shape} ${L} leaves at least ${st.gap.toFixed(1)} seconds between presses and gets ${plural(m, 'note')} that ${m === 1 ? 'fits' : 'fit'}. The rest go to everyone else.`);
     c2.setAttribute('aria-label', `Ode to Joy shared between ${st.n} people. ${big.textContent} ${more.textContent}`);
