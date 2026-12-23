@@ -18,9 +18,10 @@ export function splitTitle(title, max = 3) {
 }
 /** Sets lines to fill `width`, never taller than `height` altogether. Returns {svg, h}. */
 export function setLines(lines, { x = 0, y = 0, width, height = Infinity, fill, gap = 0.13, maxSize = Infinity, align = 'start' }) {
+  const low = (i) => (/[,;]$/.test(lines[i - 1]) ? 0.13 : 0); // room for a comma's tail
   let sizes = lines.map((l) => Math.min(maxSize, width / widthOf(l)));
-  const tall = (z) => z.reduce((a, s, i) => a + s * CAP + (i ? s * gap : 0), 0), t = tall(sizes); if (t > height) sizes = sizes.map((s) => (s * height) / t);
+  const tall = (z) => z.reduce((a, s, i) => a + s * CAP + (i ? s * (gap + low(i)) : 0), 0), t = tall(sizes); if (t > height) sizes = sizes.map((s) => (s * height) / t);
   let at = y, out = ''; const ax = align === 'middle' ? x + width / 2 : x;
-  lines.forEach((l, i) => { const s = sizes[i]; at += s * CAP + (i ? s * gap : 0); out += `<text x="${ax.toFixed(1)}" y="${at.toFixed(1)}" font-size="${s.toFixed(1)}"${align === 'middle' ? ' text-anchor="middle"' : ''}>${esc(l.toUpperCase())}</text>`; });
+  lines.forEach((l, i) => { const s = sizes[i]; at += s * CAP + (i ? s * (gap + low(i)) : 0); out += `<text x="${ax.toFixed(1)}" y="${at.toFixed(1)}" font-size="${s.toFixed(2)}"${align === 'middle' ? ' text-anchor="middle"' : ''}>${esc(l.toUpperCase())}</text>`; });
   return { svg: `<g font-family="${POSTER}" fill="${fill}">${out}</g>`, h: at - y };
 }

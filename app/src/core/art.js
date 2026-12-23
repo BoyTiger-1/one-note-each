@@ -28,7 +28,7 @@ function face(x, y, s) { return `<g fill="${C.white}"><ellipse cx="${r(x - s * 0
 const LOOK = {
   ode: { ground: C.blue, type: C.butter, lines: ['Ode to', 'Joy'], at: 'low' }, jacques: { ground: C.butter, type: C.ink, lines: ['Frère', 'Jacques'] }, arirang: { ground: C.pink, type: C.red, lines: ['Arirang'], bleed: true }, molihua: { ground: C.green, type: C.pink, lines: ['Mo Li', 'Hua'], at: 'low' },
   auld: { ground: C.plum, type: C.butter, lines: ['Auld', 'Lang Syne'] }, korobeiniki: { ground: C.red, type: C.butter, lines: ['Koro-', 'beiniki'] }, scarborough: { ground: C.lilac, type: C.ink, lines: ['Scarborough', 'Fair'], at: 'low' }, grace: { ground: '#ffd9a8', type: C.navy, lines: ['Amazing', 'Grace'], bleed: true },
-  twinkle: { ground: C.navy, type: C.butter, lines: ['Twinkle,', 'Twinkle'], at: 'low' }, lullaby: { ground: '#3a2b8c', type: C.pink, lines: ['Brahms’s', 'Lullaby'], at: 'low' }, cucaracha: { ground: C.orange, type: C.ink, lines: ['La Cuca-', 'racha'] }, buns: { ground: C.sky, type: C.red, lines: ['Hot Cross', 'Buns'] },
+  twinkle: { ground: C.navy, type: C.butter, lines: ['Twinkle', 'Twinkle'], at: 'low' }, lullaby: { ground: '#3a2b8c', type: C.pink, lines: ['Brahms’s', 'Lullaby'], at: 'low' }, cucaracha: { ground: C.orange, type: C.ink, lines: ['La Cuca-', 'racha'] }, buns: { ground: C.sky, type: C.red, lines: ['Hot Cross', 'Buns'] },
 };
 const EXTRA = [[C.sky, C.ink, [C.red, C.blue, C.butter, C.green]], [C.red, C.pink, [C.butter, C.white, C.ink, C.sky]], [C.lilac, C.blue, [C.red, C.ink, C.green, C.white]], [C.mint, C.ink, [C.red, C.plum, C.butter, C.blue]], [C.plum, C.butter, [C.rose, C.sky, C.orange, C.white]]];
 export const seedOf = (s) => [...String(s)].reduce((a, c) => (a * 31 + c.charCodeAt(0)) >>> 0, 7);

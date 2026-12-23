@@ -32,7 +32,7 @@ export function toDo({ band, here, items }) {
   for (const p of live) { if (['key', 'pad'].includes(p.input?.type)) { const k = JSON.stringify(p.input); if (same.has(k)) clash = [same.get(k), p]; same.set(k, p); } }
   add(live.length > 0, live.length ? `${live.length} ${live.length === 1 ? 'person' : 'people'} playing` : 'Nobody is playing yet', '#/band', 'Open the band');
   if (clash) add(false, 'Two people share the same button', '#/band', 'Fix it');
-  const untried = live.filter((p) => !p.tried); add(!untried.length && live.length > 0, untried.length ? `${untried.length} ${untried.length === 1 ? 'person hasn’t' : 'people haven’t'} tried their pace` : 'Everyone’s pace is set', '#/band', 'Find their pace');
+  const untried = live.filter((p) => !p.tried); add(!untried.length && live.length > 0, untried.length ? `${untried.length} ${untried.length === 1 ? 'person hasn’t' : 'people haven’t'} tried their pace` : 'Everyone’s pace is set', untried.length ? `#/tryout/${here.indexOf(untried[0])}` : '#/band', 'Find their pace');
   const holes = items.filter((x) => x.missing > 0); if (items.length) add(!holes.length, holes.length ? `${holes[0].tune.title} has notes nobody can reach` : 'Every note has somebody', '#tunes', 'See the tune');
   const fresh = items.filter((x) => !x.played); if (items.length) add(!fresh.length, fresh.length ? `${fresh.length} ${fresh.length === 1 ? 'tune' : 'tunes'} not played through yet` : 'Every tune has been played through', '#/practise', 'Practise');
   void band; return out;

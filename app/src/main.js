@@ -32,4 +32,6 @@ async function show() {
 }
 window.addEventListener('hashchange', show);
 window.addEventListener('unhandledrejection', (e) => { console.error(e.reason); toast('Something went wrong. Try that again.'); });
+// Used by the browser tests to build sample prints with the real arranger.
+if (new URLSearchParams(location.search).has('test')) window.__core = async () => ({ ...(await import('./core/tunes.js')), ...(await import('./core/arrange.js')) });
 boot().then(show);
