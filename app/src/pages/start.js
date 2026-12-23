@@ -20,7 +20,7 @@ export default function start(root) {
   }
   function pick() {
     const b = band(), best = TUNES.map((t) => { const a = shareFor(t, t.bpm, { band: b }); return { t, full: a.covered / a.events.length, len: a.events.length }; }).sort((x, y) => y.full - x.full || x.len - y.len).slice(0, 3);
-    fill(tunes, best.map(({ t, full }) => h('button', { type: 'button', class: 'three-one', 'aria-label': `Play ${t.title}`, onClick: async () => { const old = S.bandId === 'first' && !S.bandName && !(await all('takes').catch(() => [])).length && !(await all('concerts').catch(() => [])).length; if (old) { S.band = b; S.bench = []; } else await newBand(b); S.waits = true; S.concert = null; keep(); useTune(t); location.hash = '#/play'; } }, tuneSheet(t, {}, 'span'), h('strong', {}, t.title), h('span', {}, full === 1 ? 'Every note fits' : `${Math.round(full * 100)}% fits, and it waits`))));
+    fill(tunes, best.map(({ t, full }) => h('button', { type: 'button', class: 'three-one', onClick: async () => { const old = S.bandId === 'first' && !S.bandName && !(await all('takes').catch(() => [])).length && !(await all('concerts').catch(() => [])).length; if (old) { S.band = b; S.bench = []; } else await newBand(b); S.waits = true; S.concert = null; keep(); useTune(t); location.hash = '#/play'; } }, tuneSheet(t, {}, 'span'), h('strong', {}, h('span', { class: 'sr' }, 'Play '), t.title), h('span', {}, full === 1 ? 'Every note fits' : `${Math.round(full * 100)}% fits, and it waits`))));
   }
   const step = (d) => { n = Math.max(1, Math.min(8, n + d)); draw(d > 0 ? n - 1 : -1); say(plural(n, 'person', 'people')); };
   const less = button('−', () => step(-1), 'round', { 'aria-label': 'One fewer' }), more = button('+', () => step(1), 'round', { 'aria-label': 'One more' });

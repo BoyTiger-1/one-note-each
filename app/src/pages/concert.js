@@ -5,7 +5,8 @@ import { gather, billOf, saveConcert, cue } from '../planner.js';
 import { readStamp, calendar, weekLater, dayWords, daysTo } from '../core/concert.js';
 import { advice } from '../core/learn.js';
 import { figure } from '../figures.js';
-import { sheet, footer, printSheet } from '../scraps.js';
+import { sheet, footer, mute } from '../scraps.js';
+import { poster } from '../core/print.js';
 
 export default async function concert(root, [id, part]) {
   const c = await get('concerts', id).catch(() => null); if (!c) throw new Error('This concert isn’t on this device. It may have been deleted, or planned in another browser.');
@@ -32,7 +33,7 @@ export default async function concert(root, [id, part]) {
   function drawAfter() {
     const over = daysTo(c.date) < 0 || c.done || g.takes.length > 0 || part === 'after'; after.hidden = !over; if (!over) return;
     const steady = takesAll.filter((x) => x.players.some((p) => p.pid)), tips = g.band.players.filter((p) => p.kind === 'here').flatMap((p) => advice(p, steady).map((x) => [p, x])).slice(0, 4);
-    fill(after, h('h2', {}, 'Afterwards'), g.takes.length > 0 && h('div', { class: 'strip' }, g.takes.map((x) => h('a', { href: '#/take/' + x.id, 'aria-label': `${x.tune.title}, print` }, printSheet(x, {}, undefined).firstChild))),
+    fill(after, h('h2', {}, 'Afterwards'), g.takes.length > 0 && h('div', { class: 'strip' }, g.takes.map((x) => h('a', { href: '#/take/' + x.id }, mute(svg(poster(x))), h('span', { class: 'sr' }, `${x.tune.title}, print`)))),
       h('div', { class: 'after-in' }, h('label', { class: 'field' }, h('span', {}, 'One thing to remember for next time'), h('textarea', { rows: 3, maxLength: 600, value: c.note, onInput: (e) => { c.note = e.target.value; save1(); } })),
         h('div', {}, tips.length ? [h('p', {}, h('strong', {}, 'From the prints so far')), tips.map(([p, x]) => h('p', {}, x.kind === 'lead' ? `${nameOf(p)} presses ${x.by.toFixed(2)} s ${x.sooner ? 'after' : 'before'} the cue. ` : x.kind === 'room' ? `${nameOf(p)} played ${x.played} of ${x.given}. More time may help. ` : `${nameOf(p)} played everything. Could take a few more. `, link('#/band/' + p.pid, 'Change it')))] : h('p', {}, 'Nobody’s settings need changing yet. When a tune keeps going, we look at where each person’s notes land and suggest changes here.'),
           h('div', { class: 'acts' }, button('Set up the next one', async () => { c.done = true; await saveConcert(c); const n = { ...structuredClone(c), id: newId(), date: weekLater(c.date, Math.max(1, Math.ceil((1 - daysTo(c.date)) / 7))), note: '', from: c.note, done: false, made: Date.now() }; await saveConcert(n); location.hash = '#/concert/' + n.id; }, 'btn'), !c.done && button('Call it finished', () => { c.done = true; again(); }, 'btn plain')))));
