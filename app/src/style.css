@@ -139,7 +139,10 @@ summary{cursor:pointer;padding:12px 0;font-weight:700}
 .how-s{display:grid;grid-template-columns:minmax(220px,.6fr) 2fr;gap:10px 40px;padding:26px var(--m);border-top:1px solid var(--line)}.how-s h2{font-size:1.7rem;letter-spacing:-.03em}.how-s ul{margin:0;padding-left:20px;max-width:62ch}.how-s li+li{margin-top:8px}.how{padding-bottom:50px}
 @media (max-width:900px){.how-top,.how-s{grid-template-columns:1fr}}
 .chart-t{font-weight:700;margin-bottom:4px}
-.g-wrap{position:relative}.g-hint{position:absolute;inset:0;display:grid;place-items:center;pointer-events:none;max-width:none;font:500 clamp(2rem,1rem + 4vw,4.6rem)/1 var(--display);letter-spacing:-.045em;color:var(--soft);opacity:.55}
+.g-wrap{position:relative}.g-hint{position:absolute;inset:0;display:grid;place-items:center;pointer-events:none;max-width:none;font:500 clamp(2rem,1rem + 4vw,4.6rem)/1 var(--display);letter-spacing:-.045em;color:var(--soft);opacity:.8}
 .hint{max-width:none}
 .over{gap:clamp(24px,4vw,64px)}.over>div{flex:0 0 auto;max-width:46%}.over canvas{flex:1;min-width:0;height:100%;display:block}
 @media (max-width:900px){.over{flex-direction:column;align-items:stretch;padding-top:10px}.over>div{max-width:none}.over canvas{min-height:0;height:auto;flex:1 1 0}}
+.how-s ul+p{margin-top:16px}
+@media (max-width:900px){.shelf.empty>.blank{display:none}.write .bar{display:grid;grid-template-columns:minmax(0,1fr)}.write .bar input{width:100%}.tunes canvas{height:190px}.root canvas{height:300px}}
+.phones .btn.big{justify-self:start;min-width:230px}

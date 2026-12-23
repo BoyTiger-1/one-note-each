@@ -57,7 +57,7 @@ export default function home(root) {
   const end = h('section', { class: 'end' }, h('h2', {}, 'Who’s in your band?'), h('div', { class: 'ways' },
     h('a', { href: '#/band' }, h('strong', {}, 'In the same room'), h('span', {}, 'One computer, up to eight people. Any key, switch, controller button, sound or movement will do.')),
     h('a', { href: '#/play' }, h('strong', {}, 'On your own'), h('span', {}, 'Stand-ins play the other parts and wait for yours.')),
-    h('a', { href: '#/tune' }, h('strong', {}, 'Far apart'), h('span', {}, 'Record your notes, send a link, and the next person fills theirs.'))));
+    h('a', { href: '#/band/far' }, h('strong', {}, 'Far apart'), h('span', {}, 'Record your notes, send a link, and the next person fills theirs.'))));
   root.append(hero, share, late, end); solve(); const rs = () => { fr.perRow = innerWidth < 700 ? 4 : 8; fr.draw(); }; addEventListener('resize', rs);
   const vis = () => { if (document.hidden && room.running) room.pause(); else if (!document.hidden && room.running) room.resume(); }; document.addEventListener('visibilitychange', vis);
   return () => { removeEventListener('keydown', key); removeEventListener('resize', rs); document.removeEventListener('visibilitychange', vis); room.stop(); back?.stop(); b2?.stop(); fr.destroy(); };

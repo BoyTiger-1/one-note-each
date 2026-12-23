@@ -9,7 +9,10 @@ import { listen, learn, inputName, inputShort } from '../input.js';
 export const big = (seat, w = 100, ht = 100) => svg(`<svg viewBox="0 0 ${w} ${ht}" preserveAspectRatio="none" aria-hidden="true"><path d="${shapePath(seat, 0, 0, w, ht)}" fill="${SEATS[seat].ink}"/></svg>`);
 const TEST = [67, 64, 60, 72, 69, 62, 65, 71];
 
-export default async function band(root) {
+const farBand = () => { S.waits = false; return [0, 1, 2, 3].map((s) => newPlayer(s, s ? 'away' : 'here')); };
+
+export default async function band(root, [far]) {
+  if (far === 'far') { S.band = farBand(); S.swaps = {}; keep(); history.replaceState(null, '', '#/band'); }
   let at = 0, ear = null, dead = false;
   const cols = h('div', { class: 'cols' }), panel = h('section', { class: 'panel', 'aria-label': 'Settings for one player' }), sizes = h('div', { class: 'sizes' });
   const P = () => S.band;
@@ -24,7 +27,7 @@ export default async function band(root) {
       return h('div', { class: `col ${p.kind}${k === at ? ' on' : ''}` }, shape,
         h('button', { type: 'button', class: 'col-name', 'aria-pressed': String(k === at), onClick: () => { at = k; draw(); side(); } }, h('strong', {}, nameOf(p)), h('span', {}, p.kind === 'here' ? inputShort(p.input) : p.kind === 'standin' ? 'Played for you' : 'Empty chair')));
     }));
-    fill(sizes, [[1, 'Just me'], [2, 'Two of us'], [4, 'Four'], [6, 'Six'], [8, 'Eight']].map(([n, t]) => button(t, () => { S.band = quickBand(n); S.swaps = {}; at = 0; changed(); side(); say(`${t}. ${S.band.length} chairs.`); }, 'text')),
+    fill(sizes, [[1, 'Just me'], [2, 'Two of us'], [4, 'Four'], [6, 'Six'], [8, 'Eight'], [0, 'Far apart']].map(([n, t]) => button(t, () => { S.band = n ? quickBand(n) : farBand(); S.swaps = {}; at = 0; changed(); side(); say(`${t}. ${S.band.length} chairs.`); }, 'text')),
       button('Add a chair', () => { const free = [0, 1, 2, 3, 4, 5, 6, 7].find((s) => !P().some((p) => p.seat === s)); P().push(newPlayer(free)); S.swaps = {}; at = P().length - 1; changed(); side(); }, 'text', { disabled: P().length >= 8 }));
   }
   function side() {
@@ -61,7 +64,7 @@ export default async function band(root) {
     } catch { toast('The microphone is not available. Check the browser’s permission.'); if (!dead) side(); }
   }
   const stop = new AbortController();
-  root.append(h('div', { class: 'band' }, h('div', { class: 'bar' }, h('h1', {}, 'Who’s playing?'), sizes), cols, h('p', { class: 'hint' }, 'Press your key and your shape should jump. Choose a name to change how that person plays.'), panel, h('div', { class: 'next' }, link('#/tune', 'Choose a tune', 'btn'), link('#/play', 'Play now', 'btn plain'))));
+  root.append(h('div', { class: 'band' }, h('div', { class: 'bar' }, h('h1', {}, 'Who’s playing?'), sizes), cols, h('p', { class: 'hint' }, 'Press your key and your shape should jump. Choose a name to change how that person plays. Empty chairs can be filled later by someone you send the link to.'), panel, h('div', { class: 'next' }, link('#/tune', 'Choose a tune', 'btn'), link('#/play', 'Play now', 'btn plain'))));
   draw(); side(); hearing();
   return () => { dead = true; stop.abort(); ear?.stop(); };
 }
