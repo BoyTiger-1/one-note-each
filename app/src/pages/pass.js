@@ -7,7 +7,7 @@ import { figure } from '../figures.js';
 
 export default async function pass(root, [code = '']) {
   const take = fromPlain(await decode(code)), { empty } = countOf(take);
-  if (!empty.length) { view(root, take); const s = root.querySelector('.take-side'); s.append(h('div', { class: 'files' }, button('Keep this on my shelf', async () => { take.id = newId(); await put('takes', take); location.hash = '#/take/' + take.id; }, 'btn plain'))); return () => root._stop?.(); }
+  if (!empty.length) { view(root, take); const s = root.querySelector('.take-side'); s.append(h('div', { class: 'files' }, button('Keep this on my wall', async () => { take.id = newId(); await put('takes', take); location.hash = '#/take/' + take.id; }, 'btn plain'))); return () => root._stop?.(); }
   const there = take.players.filter((_, k) => !empty.includes(k)).map((p) => p.name); let pick = empty[0];
   const name = h('input', { type: 'text', maxLength: 24, id: 'yourname', autocomplete: 'off', placeholder: take.players[pick].name }), seats = h('div', { class: 'seats' });
   const draw = () => { fill(seats, empty.map((k) => h('button', { type: 'button', 'aria-pressed': String(k === pick), onClick: () => { pick = k; draw(); } }, svg(figure(take.players[k].seat, take.players[k].voice, { mode: k === pick ? 'full' : 'ghost' })), plural(take.assign.filter((p) => p === k).length, 'note')))); };
