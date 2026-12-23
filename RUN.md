@@ -17,13 +17,15 @@ Microphone and camera input need https or localhost.
 ## Tests
 
 ```
-npm test                  # 28 unit tests, about a second
-node tests/e2e.mjs 1      # browser checks against app/dist, in four parts
+npm test                  # 43 unit tests, about two seconds
+node tests/e2e.mjs 1      # browser checks against app/dist, in five parts
 node tests/e2e.mjs 2
 node tests/e2e.mjs 3
 node tests/e2e.mjs 4
+node tests/e2e.mjs 5
+node scripts/audio-check.mjs --all   # measures every tune in every sound, about a minute
 npm run evaluate          # recreates the numbers on the How it works page, under a minute
-node tests/screens.mjs 1440 900   # pictures in docs/, needs the dev server
+node tests/screens.mjs 1440 900   # pictures in docs/, from app/dist
 ```
 
 Build before running the browser checks. They look for the Playwright headless shell in `~/Library/Caches/ms-playwright`. Set `CHROME=/path/to/chrome` to use another one.
